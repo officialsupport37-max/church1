@@ -14,15 +14,13 @@
 #
 # HOW TO DEPLOY
 # -------------
-#   cd /opt/nginx-proxy
-#   docker compose up -d
+#   cd /opt/apps/church/nginx-proxy
+#   sudo docker compose up -d
 #
-# Then deploy each app (from its own directory):
-#   cd /opt/church-web-app
-#   docker compose up -d
+# Then deploy the church app:
+#   cd /opt/apps/church/GOD/church-web-app
+#   sudo docker compose up -d
 # ============================================================
-
-version: "3.9"
 
 services:
   nginx_proxy:
@@ -36,19 +34,8 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./sites-enabled:/etc/nginx/sites-enabled:ro
       - ./ssl:/etc/nginx/ssl:ro
-      # Shared volume so the proxy can serve static assets directly
-      # (optional — remove if you prefer to route everything to PHP-FPM)
-      - church_uploads_public:/var/www/church/public/uploads:ro
     networks:
       - proxy_net
-
-volumes:
-  # Reference the named volumes created by the church app stack.
-  # Docker Compose allows referencing external volumes so the proxy
-  # can serve static files without an extra hop to PHP-FPM.
-  church_uploads_public:
-    external: true
-    name: church-web-app_church_uploads_public   # adjust if stack name differs
 
 networks:
   proxy_net:

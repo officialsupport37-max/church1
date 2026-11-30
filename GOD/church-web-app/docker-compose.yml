@@ -17,8 +17,6 @@
 #   Password : admin123   ← change this in Admin → Settings after first login
 # ============================================================
 
-version: "3.9"
-
 services:
 
   # -----------------------------------------------------------
