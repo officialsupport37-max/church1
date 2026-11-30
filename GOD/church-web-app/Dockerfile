@@ -50,7 +50,9 @@ COPY docker/php/php.ini /usr/local/etc/php/conf.d/app.ini
 # -------------------------------------------------------
 # Nginx configuration (inside this container)
 # -------------------------------------------------------
-# Alpine nginx loads /etc/nginx/http.d/*.conf inside its http block.
+# Alpine nginx ships a default.conf that claims port 80.
+# Remove it so our site.conf is the only server block.
+RUN rm -f /etc/nginx/http.d/default.conf
 COPY docker/nginx/site.conf /etc/nginx/http.d/site.conf
 
 # -------------------------------------------------------
