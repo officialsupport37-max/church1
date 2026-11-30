@@ -36,14 +36,13 @@ FROM php:8.2-fpm-alpine
 # -------------------------------------------------------
 # System packages + PHP extensions
 # -------------------------------------------------------
-# - sqlite3    : runtime library for pdo_sqlite
-# - gettext    : optional but widely expected in PHP images
-# No extra extension installs needed beyond what PHP provides via
-# docker-php-ext-install for pdo_sqlite / pdo.
-RUN apk add --no-cache \
-        sqlite \
-        libstdc++ \
+# sqlite-dev   : headers + pkg-config file (.pc) needed to compile
+#                the pdo_sqlite extension via docker-php-ext-install
+# sqlite-libs  : runtime shared library (pulled in by sqlite-dev)
+# After compilation the -dev headers are removed to keep the image small.
+RUN apk add --no-cache sqlite-dev \
     && docker-php-ext-install pdo_sqlite \
+    && apk del sqlite-dev \
     && rm -rf /tmp/*
 
 # -------------------------------------------------------
