@@ -1,0 +1,12 @@
+Options -Indexes
+RewriteEngine On
+
+# Deny access to sensitive directories
+RewriteRule ^(app|storage|vendor)/ - [F,L]
+
+# Serve existing files/directories directly (assets, uploads)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Route everything else to front controller
+RewriteRule ^ index.php [QSA,L]

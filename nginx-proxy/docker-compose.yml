@@ -1,0 +1,56 @@
+# ============================================================
+# Global Nginx Reverse Proxy
+#
+# This stack runs ONCE on the server and routes traffic to
+# every web app you deploy.
+#
+# ┌────────────────────────────────────────────────────────┐
+# │  Internet → server:80 / :443                           │
+# │      └─ nginx-proxy                                    │
+# │             ├─ /church  → church_app:9000  (via PHP-FPM)│
+# │             ├─ /site2   → site2_app:9000               │
+# │             └─ example.com → …  (when domain arrives)  │
+# └────────────────────────────────────────────────────────┘
+#
+# HOW TO DEPLOY
+# -------------
+#   cd /opt/nginx-proxy
+#   docker compose up -d
+#
+# Then deploy each app (from its own directory):
+#   cd /opt/church-web-app
+#   docker compose up -d
+# ============================================================
+
+version: "3.9"
+
+services:
+  nginx_proxy:
+    image: nginx:1.27-alpine
+    container_name: nginx_proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./sites-enabled:/etc/nginx/sites-enabled:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      # Shared volume so the proxy can serve static assets directly
+      # (optional — remove if you prefer to route everything to PHP-FPM)
+      - church_uploads_public:/var/www/church/public/uploads:ro
+    networks:
+      - proxy_net
+
+volumes:
+  # Reference the named volumes created by the church app stack.
+  # Docker Compose allows referencing external volumes so the proxy
+  # can serve static files without an extra hop to PHP-FPM.
+  church_uploads_public:
+    external: true
+    name: church-web-app_church_uploads_public   # adjust if stack name differs
+
+networks:
+  proxy_net:
+    name: proxy_net
+    driver: bridge

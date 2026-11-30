@@ -1,0 +1,6 @@
+# Temp query scripts
+query_db.php
+
+# OS
+.DS_Store
+Thumbs.db

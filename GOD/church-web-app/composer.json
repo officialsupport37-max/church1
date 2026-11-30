@@ -1,0 +1,26 @@
+{
+    "name": "church/web-app",
+    "description": "A full-stack church web application built with PHP 8+, SQLite, and Bootstrap 5",
+    "type": "project",
+    "require": {
+        "php": "^8.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0",
+        "giorgiosironi/eris": "^0.13"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "config": {
+        "optimize-autoloader": true
+    }
+}

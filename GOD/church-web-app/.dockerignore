@@ -1,0 +1,14 @@
+.git
+.gitignore
+.dockerignore
+.env
+vendor
+storage/database/*.db
+storage/database/*.db-shm
+storage/database/*.db-wal
+storage/logs
+public/uploads
+tests
+node_modules
+docker-compose*.yml
+Dockerfile

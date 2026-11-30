@@ -1,0 +1,22 @@
+# Environment (contains secrets — never commit)
+.env
+
+# Composer dependencies (installed during docker build / composer install)
+vendor/
+
+# Runtime database (contains password hashes and live data)
+storage/database/*.db
+storage/database/*.db-shm
+storage/database/*.db-wal
+storage/database/*.db-journal
+
+# Logs
+storage/logs/*.log
+
+# User-uploaded content (lives in docker volumes, not git)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# OS junk
+.DS_Store
+Thumbs.db

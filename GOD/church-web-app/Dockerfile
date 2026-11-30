@@ -1,0 +1,91 @@
+# ============================================================
+# Church Web App — Dockerfile
+# ============================================================
+# Multi-stage build:
+#   1. composer-deps  — installs Composer production dependencies
+#   2. app            — final PHP-FPM image served by Nginx proxy
+#
+# PHP version : 8.2-fpm-alpine (small, up-to-date, matches composer.json "^8.0")
+# Web server  : Nginx reverse proxy (runs in a separate container)
+# Database    : SQLite (file inside the container / volume)
+# ============================================================
+
+# -------------------------------------------------------
+# Stage 1 — Composer dependency installer
+# -------------------------------------------------------
+FROM composer:2.7 AS composer-deps
+
+WORKDIR /app
+
+# Copy only what Composer needs so this layer is cached efficiently.
+COPY composer.json composer.lock ./
+
+# Install production dependencies only (no dev packages).
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader \
+    --no-scripts
+
+# -------------------------------------------------------
+# Stage 2 — Production application image
+# -------------------------------------------------------
+FROM php:8.2-fpm-alpine
+
+# -------------------------------------------------------
+# System packages + PHP extensions
+# -------------------------------------------------------
+# - sqlite3    : runtime library for pdo_sqlite
+# - gettext    : optional but widely expected in PHP images
+# No extra extension installs needed beyond what PHP provides via
+# docker-php-ext-install for pdo_sqlite / pdo.
+RUN apk add --no-cache \
+        sqlite \
+        libstdc++ \
+    && docker-php-ext-install pdo_sqlite \
+    && rm -rf /tmp/*
+
+# -------------------------------------------------------
+# PHP-FPM configuration
+# -------------------------------------------------------
+# Override the default pool to listen on a TCP socket so Nginx
+# can reach it over the Docker network (simpler than a Unix socket
+# when both services run as separate containers).
+COPY docker/php/www.conf /usr/local/etc/php-fpm.d/www.conf
+COPY docker/php/php.ini  /usr/local/etc/php/conf.d/app.ini
+
+# -------------------------------------------------------
+# Application code
+# -------------------------------------------------------
+WORKDIR /var/www/html
+
+# Copy the full application first …
+COPY . .
+
+# … then overwrite vendor/ with the production build from stage 1.
+COPY --from=composer-deps /app/vendor ./vendor
+
+# -------------------------------------------------------
+# Directory permissions
+# -------------------------------------------------------
+# storage/ and public/uploads/ must be writable by the www-data user
+# that PHP-FPM runs as.
+RUN chown -R www-data:www-data storage public/uploads \
+    && chmod -R 775 storage public/uploads
+
+# -------------------------------------------------------
+# Database bootstrap
+# -------------------------------------------------------
+# If the SQLite file does not exist yet we run the seed script so
+# there is always at least the schema + default admin account.
+# The database file lives in storage/database/ which is mounted as
+# a Docker volume at runtime, so this only takes effect when the
+# volume is brand-new.
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+EXPOSE 9000
+
+ENTRYPOINT ["entrypoint.sh"]
+CMD ["php-fpm"]

@@ -1,0 +1,89 @@
+/* ============================================================
+   admin.css — Church Admin Panel
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
+
+/* Sidebar */
+#admin-sidebar {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important;
+  border-right: 1px solid rgba(255,255,255,.06);
+}
+
+#admin-sidebar .navbar-brand span,
+#admin-sidebar a.text-white { font-family: 'Inter', sans-serif; }
+
+#admin-sidebar .nav-link {
+  border-radius: 8px;
+  padding: .6rem .9rem !important;
+  font-size: .875rem;
+  font-weight: 500;
+  color: rgba(255,255,255,.7) !important;
+  transition: background .2s, color .2s;
+  margin-bottom: 2px;
+}
+
+#admin-sidebar .nav-link:hover,
+#admin-sidebar .nav-link.active {
+  background: rgba(255,255,255,.1) !important;
+  color: #ffffff !important;
+}
+
+#admin-sidebar .nav-link.active {
+  background: rgba(201,168,76,.2) !important;
+  color: #f0c060 !important;
+}
+
+/* Topbar */
+#admin-topbar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+
+/* Content area */
+#admin-content { background: #f1f5f9; min-height: calc(100vh - 60px); }
+
+/* Cards */
+.card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+
+/* Stat cards */
+.stat-card { border-radius: 12px; border: none; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+/* Tables */
+.table { font-size: .875rem; }
+.table thead th { font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; color: #64748b; border-bottom: 2px solid #e2e8f0; }
+.table-hover tbody tr:hover { background: #f8fafc; }
+
+/* Buttons */
+.btn { border-radius: 8px; font-weight: 500; font-size: .875rem; }
+.btn-primary { background: #1a3c5e; border-color: #1a3c5e; }
+.btn-primary:hover { background: #0f2744; border-color: #0f2744; }
+
+/* Forms */
+.form-control, .form-select {
+  border-radius: 8px;
+  border-color: #e2e8f0;
+  font-size: .875rem;
+  padding: .55rem .9rem;
+}
+.form-control:focus, .form-select:focus {
+  border-color: #c9a84c;
+  box-shadow: 0 0 0 3px rgba(201,168,76,.15);
+}
+.form-label { font-weight: 600; font-size: .8rem; color: #374151; margin-bottom: .35rem; }
+
+/* Badges */
+.badge { font-weight: 500; font-size: .72rem; }
+
+/* Unread row highlight */
+.table-warning { background: #fffbeb !important; }
+
+/* Image preview */
+.img-preview { max-width: 200px; max-height: 150px; object-fit: cover; border-radius: 8px; border: 2px solid #e2e8f0; }
