@@ -1,16 +1,3 @@
-# ============================================================
-# docker-compose.yml — Church Web App
-#
-# The app container is self-contained (Nginx + PHP-FPM),
-# serves HTTP on port 80, and joins the shared proxy_net
-# network so the global nginx proxy can route /church/* to it.
-#
-# Quick standalone test (no proxy):
-#   sudo docker compose up -d
-#   open http://SERVER_IP:8080
-#   (set HTTP_PORT to change)
-# ============================================================
-
 services:
 
   church_app:
@@ -22,28 +9,18 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV:        "${APP_ENV:-production}"
-      APP_URL:        "${APP_URL:-http://localhost:8080}"
+      APP_URL:        "${APP_URL:-http://localhost}"
       SESSION_SECRET: "${SESSION_SECRET:-change-me-generate-with-openssl-rand-hex-32}"
-    expose:
-      - "80"      # only reachable by containers on proxy_net
+    ports:
+      - "80:80"
     volumes:
-      # SQLite database — persists across rebuilds
       - church_db:/var/www/html/storage/database
-      # Uploaded media — persists across rebuilds
       - church_uploads_storage:/var/www/html/storage/uploads
       - church_uploads_public:/var/www/html/public/uploads
-      # Application logs
       - church_logs:/var/www/html/storage/logs
-    networks:
-      - proxy_net
 
 volumes:
   church_db:
   church_uploads_storage:
   church_uploads_public:
   church_logs:
-
-networks:
-  proxy_net:
-    external: true          # created by the nginx-proxy stack
-    name: proxy_net

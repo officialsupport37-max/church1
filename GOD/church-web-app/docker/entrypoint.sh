@@ -36,6 +36,10 @@ chmod -R 775 \
     "${APP_DIR}/storage" \
     "${APP_DIR}/public/uploads"
 
+# Create socket directory
+mkdir -p /run
+chown www-data:www-data /run
+
 # -------------------------------------------------------
 # 2. Bootstrap database on first run
 # -------------------------------------------------------
