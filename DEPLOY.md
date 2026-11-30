@@ -49,6 +49,19 @@ sudo apt install git -y         # or: sudo dnf install git -y
 
 ---
 
+## 1b — Push to GitHub (first time, from your local machine)
+
+```bash
+# From your Windows machine where this code lives:
+cd "C:\Users\ADMIN\Desktop\GOD"
+
+# Add GitHub remote (create the repo on github.com first, then:)
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+git push -u origin main
+```
+
+---
+
 ## 2 — Clone the repository
 
 ```bash
