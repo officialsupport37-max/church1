@@ -1,53 +1,61 @@
 #!/bin/sh
 # ============================================================
-# Docker entrypoint for the Church Web App container.
+# Docker entrypoint — Church Web App
 #
-# Responsibilities
-# ----------------
-# 1. Ensure storage directories exist and are writable.
-# 2. Bootstrap the SQLite database (run seed.php) if the
-#    database file doesn't exist yet.
-# 3. Exec the CMD (php-fpm) so it becomes PID 1.
+# 1. Create writable runtime directories
+# 2. Bootstrap SQLite database on first start
+# 3. Start PHP-FPM as a background daemon
+# 4. Exec Nginx in the foreground (becomes PID 1)
 # ============================================================
-
 set -e
 
-DB_FILE="/var/www/html/storage/database/church.db"
 APP_DIR="/var/www/html"
+DB_FILE="${APP_DIR}/storage/database/church.db"
 
-echo "[entrypoint] Starting Church Web App container..."
-
-# -------------------------------------------------------
-# 1. Ensure required directories exist
-# -------------------------------------------------------
-mkdir -p "${APP_DIR}/storage/database"
-mkdir -p "${APP_DIR}/storage/logs"
-mkdir -p "${APP_DIR}/storage/uploads/gallery"
-mkdir -p "${APP_DIR}/storage/uploads/gallery_image"
-mkdir -p "${APP_DIR}/storage/uploads/logos"
-mkdir -p "${APP_DIR}/storage/uploads/sermons"
-mkdir -p "${APP_DIR}/public/uploads/gallery"
-mkdir -p "${APP_DIR}/public/uploads/gallery_image"
-mkdir -p "${APP_DIR}/public/uploads/logo"
-mkdir -p "${APP_DIR}/public/uploads/sermon_audio"
-chown -R www-data:www-data "${APP_DIR}/storage" "${APP_DIR}/public/uploads"
-chmod -R 775 "${APP_DIR}/storage" "${APP_DIR}/public/uploads"
+echo "[entrypoint] Starting Church Web App..."
 
 # -------------------------------------------------------
-# 2. Bootstrap database if it does not exist yet
+# 1. Ensure runtime directories exist and are writable
+# -------------------------------------------------------
+mkdir -p \
+    "${APP_DIR}/storage/database" \
+    "${APP_DIR}/storage/logs" \
+    "${APP_DIR}/storage/uploads/gallery" \
+    "${APP_DIR}/storage/uploads/gallery_image" \
+    "${APP_DIR}/storage/uploads/logos" \
+    "${APP_DIR}/storage/uploads/sermons" \
+    "${APP_DIR}/public/uploads/gallery" \
+    "${APP_DIR}/public/uploads/gallery_image" \
+    "${APP_DIR}/public/uploads/logo" \
+    "${APP_DIR}/public/uploads/sermon_audio"
+
+chown -R www-data:www-data \
+    "${APP_DIR}/storage" \
+    "${APP_DIR}/public/uploads"
+chmod -R 775 \
+    "${APP_DIR}/storage" \
+    "${APP_DIR}/public/uploads"
+
+# -------------------------------------------------------
+# 2. Bootstrap database on first run
 # -------------------------------------------------------
 if [ ! -f "${DB_FILE}" ]; then
-    echo "[entrypoint] Database not found. Running seed script..."
-    php "${APP_DIR}/storage/database/seed.php" || {
-        echo "[entrypoint] WARNING: seed.php failed. Check logs."
-    }
+    echo "[entrypoint] No database found — running seed script..."
+    php "${APP_DIR}/storage/database/seed.php" || \
+        echo "[entrypoint] WARNING: seed.php failed — check logs"
     echo "[entrypoint] Database bootstrapped."
 else
-    echo "[entrypoint] Existing database found at ${DB_FILE}."
+    echo "[entrypoint] Existing database found."
 fi
 
 # -------------------------------------------------------
-# 3. Hand off to CMD (php-fpm)
+# 3. Start PHP-FPM in the background
 # -------------------------------------------------------
 echo "[entrypoint] Starting PHP-FPM..."
-exec "$@"
+php-fpm -D
+
+# -------------------------------------------------------
+# 4. Start Nginx in the foreground (PID 1)
+# -------------------------------------------------------
+echo "[entrypoint] Starting Nginx..."
+exec nginx -g "daemon off;"

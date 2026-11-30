@@ -1,72 +1,41 @@
 # ============================================================
-# docker-compose.yml — Church Web App (single-site stack)
+# docker-compose.yml — Church Web App
 #
-# HOW TO USE
-# ----------
-# Development / quick test:
-#   docker compose up -d
-#   Open http://localhost:8080
+# The app container is self-contained (Nginx + PHP-FPM),
+# serves HTTP on port 80, and joins the shared proxy_net
+# network so the global nginx proxy can route /church/* to it.
 #
-# Behind the global Nginx proxy on the server:
-#   The 'church_nginx' service is NOT started (profile: standalone).
-#   The proxy container forwards traffic here via the shared
-#   "proxy_net" network.  See /opt/nginx-proxy/ on the server.
-#
-# Admin login (first run):
-#   Username : admin
-#   Password : admin123   ← change this in Admin → Settings after first login
+# Quick standalone test (no proxy):
+#   sudo docker compose up -d
+#   open http://SERVER_IP:8080
+#   (set HTTP_PORT to change)
 # ============================================================
 
 services:
 
-  # -----------------------------------------------------------
-  # PHP-FPM application
-  # -----------------------------------------------------------
   church_app:
     build:
       context: .
       dockerfile: Dockerfile
+    image: church-app
     container_name: church_app
     restart: unless-stopped
     environment:
       APP_ENV:        "${APP_ENV:-production}"
       APP_URL:        "${APP_URL:-http://localhost:8080}"
       SESSION_SECRET: "${SESSION_SECRET:-change-me-generate-with-openssl-rand-hex-32}"
+    expose:
+      - "80"      # only reachable by containers on proxy_net
     volumes:
-      # Persist the SQLite database across container rebuilds.
+      # SQLite database — persists across rebuilds
       - church_db:/var/www/html/storage/database
-      # Persist uploaded files (sermon audio, gallery, logos).
+      # Uploaded media — persists across rebuilds
       - church_uploads_storage:/var/www/html/storage/uploads
       - church_uploads_public:/var/www/html/public/uploads
-      # Persist log files.
+      # Application logs
       - church_logs:/var/www/html/storage/logs
     networks:
-      - church_net
-      - proxy_net   # shared with the global nginx proxy
-    expose:
-      - "9000"      # PHP-FPM — not exposed to the host directly
-
-  # -----------------------------------------------------------
-  # Nginx (sidecar) — only used in standalone / dev mode
-  # In production the global proxy handles HTTP.
-  # Start with: docker compose --profile standalone up -d
-  # -----------------------------------------------------------
-  church_nginx:
-    image: nginx:1.27-alpine
-    container_name: church_nginx
-    restart: unless-stopped
-    profiles:
-      - standalone
-    depends_on:
-      - church_app
-    volumes:
-      - ./docker/nginx/church.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./public:/var/www/html/public:ro          # static assets
-      - church_uploads_public:/var/www/html/public/uploads:ro
-    ports:
-      - "${HTTP_PORT:-8080}:80"
-    networks:
-      - church_net
+      - proxy_net
 
 volumes:
   church_db:
@@ -75,8 +44,6 @@ volumes:
   church_logs:
 
 networks:
-  church_net:
-    driver: bridge
   proxy_net:
-    external: true          # created once by the global proxy stack
+    external: true          # created by the nginx-proxy stack
     name: proxy_net
