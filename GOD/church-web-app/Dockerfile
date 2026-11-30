@@ -68,9 +68,21 @@ COPY --from=composer-deps /app/vendor ./vendor
 # -------------------------------------------------------
 # Directory permissions
 # -------------------------------------------------------
-# storage/ and public/uploads/ must be writable by the www-data user
-# that PHP-FPM runs as.
-RUN chown -R www-data:www-data storage public/uploads \
+# Create every writable directory the app needs so the build
+# succeeds even when git hasn't tracked empty folders.
+# Then hand ownership to www-data (the PHP-FPM user).
+RUN mkdir -p \
+        storage/database \
+        storage/logs \
+        storage/uploads/gallery \
+        storage/uploads/gallery_image \
+        storage/uploads/logos \
+        storage/uploads/sermons \
+        public/uploads/gallery \
+        public/uploads/gallery_image \
+        public/uploads/logo \
+        public/uploads/sermon_audio \
+    && chown -R www-data:www-data storage public/uploads \
     && chmod -R 775 storage public/uploads
 
 # -------------------------------------------------------
